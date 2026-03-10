@@ -55,6 +55,7 @@ const envSchema = z.object({
   HELPER_MAX_RETRIES: z.coerce.number().int().min(0).default(3),
   HELPER_RETRY_BASE_DELAY_MS: z.coerce.number().int().min(50).default(250),
   SHOW_RUN_METADATA: booleanish.default(false),
+  SHOW_CANDIDATE_EMAILS: booleanish.default(false),
   INPUT_COST_PER_1M: z.coerce.number().positive().optional(),
   CACHED_INPUT_COST_PER_1M: z.coerce.number().positive().optional(),
   OUTPUT_COST_PER_1M: z.coerce.number().positive().optional(),
@@ -108,6 +109,7 @@ export function readConfig(source: NodeJS.ProcessEnv = process.env) {
     },
     output: {
       showMetadata: env.SHOW_RUN_METADATA,
+      showCandidateEmails: env.SHOW_CANDIDATE_EMAILS,
     },
   };
 }

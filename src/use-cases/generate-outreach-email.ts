@@ -49,14 +49,24 @@ export type OutreachRunMetadata = {
     attemptNumber: number;
     angle: string;
     isValid: boolean;
-    score: number;
+    rankingScore: number;
     violations: string[];
   }>;
+};
+
+export type CandidateDiagnostic = {
+  attemptNumber: number;
+  angle: string;
+  isValid: boolean;
+  rankingScore: number;
+  violations: string[];
+  email: string;
 };
 
 export type OutreachGenerationResult = {
   email: string;
   metadata: OutreachRunMetadata;
+  candidateDiagnostics: CandidateDiagnostic[];
 };
 
 function toCandidateSummary(candidate: CandidateAssessment) {
@@ -64,8 +74,19 @@ function toCandidateSummary(candidate: CandidateAssessment) {
     attemptNumber: candidate.attemptNumber,
     angle: candidate.angle,
     isValid: candidate.isValid,
-    score: candidate.score,
+    rankingScore: candidate.rankingScore,
     violations: candidate.violations.map((violation) => violation.message),
+  };
+}
+
+function toCandidateDiagnostic(candidate: CandidateAssessment): CandidateDiagnostic {
+  return {
+    attemptNumber: candidate.attemptNumber,
+    angle: candidate.angle,
+    isValid: candidate.isValid,
+    rankingScore: candidate.rankingScore,
+    violations: candidate.violations.map((violation) => violation.message),
+    email: candidate.email,
   };
 }
 
@@ -100,6 +121,7 @@ export async function generateOutreachEmail(
   });
 
   const candidateSummaries: OutreachRunMetadata["candidates"] = [];
+  const candidateDiagnostics: CandidateDiagnostic[] = [];
   const usageParts: Array<TokenUsageStats | undefined> = [
     "usage" in researchResult ? researchResult.usage : undefined,
   ];
@@ -126,6 +148,7 @@ export async function generateOutreachEmail(
     });
 
     candidateSummaries.push(...selection.rankings.map(toCandidateSummary));
+    candidateDiagnostics.push(...selection.rankings.map(toCandidateDiagnostic));
     lastWinner = selection.winner;
 
     if (selection.winner.isValid) {
@@ -161,6 +184,7 @@ export async function generateOutreachEmail(
       return {
         email: selection.winner.email,
         metadata,
+        candidateDiagnostics,
       };
     }
 

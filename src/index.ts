@@ -11,6 +11,28 @@ import {
 } from "./services/openai-sector-researcher.js";
 import { generateOutreachEmail } from "./use-cases/generate-outreach-email.js";
 
+function formatCandidateDiagnostics(result: Awaited<ReturnType<typeof generateOutreachEmail>>): string {
+  return result.candidateDiagnostics
+    .map((candidate, index) => {
+      const violations =
+        candidate.violations.length > 0
+          ? candidate.violations.join("; ")
+          : "none";
+
+      return [
+        `Candidate ${index + 1}`,
+        `attempt: ${candidate.attemptNumber}`,
+        `angle: ${candidate.angle}`,
+        `valid: ${candidate.isValid}`,
+        `rankingScore: ${candidate.rankingScore}`,
+        `violations: ${violations}`,
+        "",
+        candidate.email,
+      ].join("\n");
+    })
+    .join("\n\n---\n\n");
+}
+
 async function main() {
   const config = readConfig();
   const cliInput = await promptForCliInput();
@@ -38,6 +60,10 @@ async function main() {
 
   if (config.output.showMetadata) {
     process.stderr.write(`${JSON.stringify(result.metadata, null, 2)}\n`);
+  }
+
+  if (config.output.showCandidateEmails) {
+    process.stderr.write(`${formatCandidateDiagnostics(result)}\n`);
   }
 }
 

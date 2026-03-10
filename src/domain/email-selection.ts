@@ -7,7 +7,7 @@ export type CandidateAssessment = {
   angle: string;
   email: string;
   isValid: boolean;
-  score: number;
+  rankingScore: number;
   totalWords: number;
   contextMatches: string[];
   violations: EmailViolation[];
@@ -56,7 +56,7 @@ function scoreValidation(
     score += 3;
   }
 
-  return score;
+  return Math.max(0, Math.min(100, score));
 }
 
 function compareAssessments(a: CandidateAssessment, b: CandidateAssessment): number {
@@ -64,8 +64,8 @@ function compareAssessments(a: CandidateAssessment, b: CandidateAssessment): num
     return a.isValid ? -1 : 1;
   }
 
-  if (a.score !== b.score) {
-    return b.score - a.score;
+  if (a.rankingScore !== b.rankingScore) {
+    return b.rankingScore - a.rankingScore;
   }
 
   if (a.contextMatches.length !== b.contextMatches.length) {
@@ -88,7 +88,7 @@ export function selectBestEmailCandidate(input: {
         angle: candidate.angle,
         email: validation.sanitizedEmail,
         isValid: validation.violations.length === 0,
-        score: scoreValidation(validation, input.brief.helperConfidenceTier),
+        rankingScore: scoreValidation(validation, input.brief.helperConfidenceTier),
         totalWords: validation.totalWords,
         contextMatches: validation.contextMatches,
         violations: validation.violations,
@@ -127,14 +127,14 @@ export function deriveRunConfidence(input: {
   }
 
   if (
-    input.winner.score >= 95 &&
+    input.winner.rankingScore >= 95 &&
     input.attemptsUsed === 1 &&
     (input.helperTier === "high" || input.researchUsed)
   ) {
     return "high";
   }
 
-  if (input.winner.score >= 82) {
+  if (input.winner.rankingScore >= 82) {
     return "medium";
   }
 
