@@ -1,3 +1,9 @@
+## Submission
+
+Hi @agould65 — here is my coding challenge submission, please let me know if you have any questions, and when we should schedule going over it. I look forward to your feedback!
+
+---
+
 # Conduet Coding Challenge Submission
 
 Standalone Node.js CLI that generates cold outreach emails for Conduet under strict style constraints.
