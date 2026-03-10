@@ -42,6 +42,7 @@ const envSchema = z.object({
   RESEARCH_MODEL: z.string().trim().min(1).optional(),
   RESEARCH_REASONING_EFFORT: reasoningEffortSchema.default("low"),
   RESEARCH_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(100).default(450),
+  RESEARCH_TIMEOUT_MS: z.coerce.number().int().min(1_000).default(45_000),
   RESEARCH_SEARCH_CONTEXT_SIZE: z.enum(["low", "medium", "high"]).default("medium"),
   OPENAI_PROMPT_CACHE_KEY: z.string().trim().min(1).optional(),
   OPENAI_PROMPT_CACHE_RETENTION: z.enum(["in_memory", "24h"]).optional(),
@@ -56,6 +57,7 @@ const envSchema = z.object({
   HELPER_RETRY_BASE_DELAY_MS: z.coerce.number().int().min(50).default(250),
   SHOW_RUN_METADATA: booleanish.default(false),
   SHOW_CANDIDATE_EMAILS: booleanish.default(false),
+  SHOW_RESEARCH_OUTPUT: booleanish.default(false),
   INPUT_COST_PER_1M: z.coerce.number().positive().optional(),
   CACHED_INPUT_COST_PER_1M: z.coerce.number().positive().optional(),
   OUTPUT_COST_PER_1M: z.coerce.number().positive().optional(),
@@ -97,6 +99,7 @@ export function readConfig(source: NodeJS.ProcessEnv = process.env) {
       model: env.RESEARCH_MODEL ?? env.OPENAI_MODEL,
       reasoningEffort: env.RESEARCH_REASONING_EFFORT,
       maxOutputTokens: env.RESEARCH_MAX_OUTPUT_TOKENS,
+      timeoutMs: env.RESEARCH_TIMEOUT_MS,
       searchContextSize: env.RESEARCH_SEARCH_CONTEXT_SIZE,
       promptCacheKey: env.OPENAI_PROMPT_CACHE_KEY,
       promptCacheRetention,
@@ -110,6 +113,7 @@ export function readConfig(source: NodeJS.ProcessEnv = process.env) {
     output: {
       showMetadata: env.SHOW_RUN_METADATA,
       showCandidateEmails: env.SHOW_CANDIDATE_EMAILS,
+      showResearchOutput: env.SHOW_RESEARCH_OUTPUT,
     },
   };
 }

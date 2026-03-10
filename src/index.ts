@@ -10,6 +10,7 @@ import {
   OpenAISectorResearcher,
 } from "./services/openai-sector-researcher.js";
 import { generateOutreachEmail } from "./use-cases/generate-outreach-email.js";
+import type { SectorResearchResponse } from "./services/openai-sector-researcher.js";
 
 function formatCandidateDiagnostics(result: Awaited<ReturnType<typeof generateOutreachEmail>>): string {
   return result.candidateDiagnostics
@@ -33,20 +34,30 @@ function formatCandidateDiagnostics(result: Awaited<ReturnType<typeof generateOu
     .join("\n\n---\n\n");
 }
 
+function formatResearchOutput(research: SectorResearchResponse): string {
+  return `Research output\n${JSON.stringify(research, null, 2)}`;
+}
+
 async function main() {
   const config = readConfig();
   const cliInput = await promptForCliInput();
   const helperGateway = new HelperApiClient(config.helper);
-  const openAiClient = createOpenAIClient({
+  const emailClient = createOpenAIClient({
     apiKey: config.openai.apiKey,
     timeoutMs: config.openai.timeoutMs,
   });
-  const emailGenerator = new OpenAIEmailGenerator(openAiClient, config.openai);
+  const emailGenerator = new OpenAIEmailGenerator(emailClient, config.openai);
   const researchGateway = config.research.enabled
-    ? new OpenAISectorResearcher(openAiClient, {
+    ? new OpenAISectorResearcher(
+        createOpenAIClient({
+          apiKey: config.openai.apiKey,
+          timeoutMs: config.research.timeoutMs,
+        }),
+        {
         ...config.research,
         maxRetries: config.openai.maxRetries,
-      })
+        },
+      )
     : new NoopSectorResearchGateway();
 
   const result = await generateOutreachEmail(cliInput, {
@@ -64,6 +75,10 @@ async function main() {
 
   if (config.output.showCandidateEmails) {
     process.stderr.write(`${formatCandidateDiagnostics(result)}\n`);
+  }
+
+  if (config.output.showResearchOutput) {
+    process.stderr.write(`${formatResearchOutput(result.metadata.research)}\n`);
   }
 }
 

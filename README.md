@@ -58,6 +58,8 @@ For a single CLI run, the practical benefit is small. For repeated use or batch 
 
 This only applies when `ENABLE_SECTOR_RESEARCH=true`.
 
+`RESEARCH_TIMEOUT_MS` controls how long the app will wait for that research call. It is separate from `OPENAI_TIMEOUT_MS` because web-search-backed research can take longer than email generation.
+
 ### Generation attempts vs retries
 
 Two config values look similar, but they solve different problems.
@@ -115,7 +117,9 @@ Set `SHOW_RUN_METADATA=true` to print run diagnostics and token usage to `stderr
 
 Set `SHOW_CANDIDATE_EMAILS=true` to print every generated candidate email, plus its `rankingScore` and validator issues, to `stderr`. This is useful for onboarding and prompt debugging without changing the normal CLI output contract.
 
-`SHOW_CANDIDATE_EMAILS` and `SHOW_RUN_METADATA` are independent. Turn on either one or both, depending on what you want to inspect.
+Set `SHOW_RESEARCH_OUTPUT=true` to print the research step result to `stderr`. When research succeeds, this shows the parsed `sectorSummary`, `supportPainPoints`, and `outreachAngle` that can influence the final email.
+
+`SHOW_CANDIDATE_EMAILS`, `SHOW_RESEARCH_OUTPUT`, and `SHOW_RUN_METADATA` are independent. Turn on only the views you need.
 
 ### Viewing stderr output
 
